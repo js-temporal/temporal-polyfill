@@ -36,6 +36,11 @@ jobs:
       - run: npm ci
       - run: node -p process.versions.cldr
       - run: npm run test262
+        if: matrix.version != '22.x'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - run: npm run test262:cli
+        if: matrix.version == '22.x'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
   test-test262-matrix-opt:
