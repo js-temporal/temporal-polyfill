@@ -39,8 +39,9 @@ jobs:
         if: matrix.version != '22.x'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      - run: npm run test262:cli
+      - name: Run the full Test262 suite and CLI checks
         if: matrix.version == '22.x'
+        run: npm run test262:cli
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
   test-test262-matrix-opt:

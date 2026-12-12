@@ -1,9 +1,8 @@
 import assert from 'assert/strict';
 import { spawnSync } from 'child_process';
 import { readdirSync } from 'fs';
-import { fileURLToPath } from 'url';
 
-const root = fileURLToPath(new URL('.', import.meta.url));
+const root = new URL('../../', import.meta.url);
 
 function run(args) {
   const result = spawnSync(process.execPath, args, {
@@ -30,8 +29,8 @@ const full = getCounts(run([process.env.npm_execpath, 'run', 'test262']));
 assert.ok(full.passed > 0, 'The full Test262 run must pass at least one test');
 
 const fixtureDir = 'PlainDate/prototype/day';
-const fixtureFiles = readdirSync(new URL(`test262/test/built-ins/Temporal/${fixtureDir}/`, import.meta.url)).filter(
-  (file) => file.endsWith('.js')
+const fixtureFiles = readdirSync(new URL(`test262/test/built-ins/Temporal/${fixtureDir}/`, root)).filter((file) =>
+  file.endsWith('.js')
 );
 assert.ok(fixtureFiles.length > 1);
 const filtered = getCounts(run(['runtest262.mjs', `${fixtureDir}/*.js`]));
