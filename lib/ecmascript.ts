@@ -314,7 +314,6 @@ const TEMPORAL_UNITS = [
   ['microseconds', 'microsecond', 'time'],
   ['nanoseconds', 'nanosecond', 'time']
 ] as const;
-const SINGULAR_FOR = Object.fromEntries(TEMPORAL_UNITS.map((e) => [e[0], e[1]] as const));
 const UNITS_DESCENDING = TEMPORAL_UNITS.map(([, s]) => s);
 type TimeUnitOrDay = Temporal.TimeUnit | 'day';
 const NS_PER_TIME_UNIT = {
@@ -1055,18 +1054,19 @@ export function GetTemporalUnitValuedOption(
   key: keyof typeof options,
   requiredOrUndefined: typeof REQUIRED | undefined = undefined
 ) {
-  const allowedStrings: Array<Temporal.DateTimeUnit | Temporal.PluralUnit<Temporal.DateTimeUnit> | 'auto'> = [];
-  for (let index = 0; index < TEMPORAL_UNITS.length; index++) {
-    const unitInfo = TEMPORAL_UNITS[index];
-    const plural = unitInfo[0];
-    const singular = unitInfo[1];
-    allowedStrings.push(singular, plural);
+  const option = options[key];
+  if (option === undefined) {
+    if (requiredOrUndefined === REQUIRED) throw new RangeError(`${key} option is required`);
+    return undefined;
   }
-  allowedStrings.push('auto');
-  let retval = GetOption(options, key, allowedStrings, requiredOrUndefined);
-  if (retval === undefined) return undefined;
-  // Coerce any plural units into their singular form
-  return retval in SINGULAR_FOR ? SINGULAR_FOR[retval] : (retval as Temporal.DateTimeUnit | 'auto');
+  const value = ToString(option);
+  if (value === 'auto') return value;
+  for (let index = 0; index < TEMPORAL_UNITS.length; index++) {
+    const [plural, singular] = TEMPORAL_UNITS[index];
+    if (value === singular || value === plural) return singular;
+  }
+  // The caller validates the context-specific units after reading the options.
+  throw new RangeError(`${key}: ${value} is not a recognized Temporal unit`);
 }
 export function ValidateTemporalUnitValue<T extends keyof UnitTypeMapping>(
   value: Temporal.DateTimeUnit | 'auto',
